@@ -900,54 +900,6 @@ int main(int argc,char* argv[])
             show_effect_help();
             return 0;
         }
-    
-        map<string,uint32_t> names = {
-            {"effect", SLB_KBL_PROPERTY_EFFECT},
-            {"brightness", SLB_KBL_PROPERTY_BRIGHTNESS},
-            {"color", SLB_KBL_PROPERTY_COLOR},
-            {"direction", SLB_KBL_PROPERTY_DIRECTION},
-            {"speed", SLB_KBL_PROPERTY_SPEED},
-            {"reactive", SLB_KBL_PROPERTY_REACTIVE},
-            {"save", SLB_KBL_PROPERTY_SAVE}
-        };
-        
-        map<string, uint32_t> effects = {
-            {"breathing",SLB_KBL_EFFECT_BREATHING},
-            {"wave",SLB_KBL_EFFECT_WAVE},
-            {"random",SLB_KBL_EFFECT_RANDOM},
-            {"rainbow",SLB_KBL_EFFECT_RAINBOW},
-            {"ripple",SLB_KBL_EFFECT_RIPPLE},
-            {"marquee",SLB_KBL_EFFECT_MARQUEE},
-            {"raindrop",SLB_KBL_EFFECT_RAINDROP},
-            {"aurora",SLB_KBL_EFFECT_AURORA},
-            {"fireworks",SLB_KBL_EFFECT_FIREWORKS},
-            {"solid",SLB_KBL_EFFECT_SOLID}
-        };
-        
-        map<string, uint32_t> colors = {
-            {"red", SLB_KBL_COLOR_RED},
-            {"orange", SLB_KBL_COLOR_ORANGE},
-            {"yellow", SLB_KBL_COLOR_YELLOW},
-            {"green", SLB_KBL_COLOR_GREEN},
-            {"blue", SLB_KBL_COLOR_BLUE},
-            {"teal", SLB_KBL_COLOR_TEAL},
-            {"purple", SLB_KBL_COLOR_PURPLE},
-            {"random", SLB_KBL_COLOR_RANDOM}
-        };
-        
-        map<string, uint32_t> directions = {
-            {"none", 0},
-            {"right", 1},
-            {"left", 2},
-            {"up",3},
-            {"down",4}
-        };
-        
-        map<string, uint32_t> brightness_levels = {
-            {"current", 0},
-            {"zero", 1},
-            {"full", 2}
-        };
         
         vector<uint32_t> properties;
         uint32_t effect = 0;
@@ -958,26 +910,26 @@ int main(int argc,char* argv[])
             if (tmp.size() > 1) {
                 string key = tmp[0];
                 string value = tmp[1];
-                properties.push_back(names[key]);
+                properties.push_back(ITE8291R3::property_name[key]);
                 
                 if (key == "effect") {
-                    effect = effects[value];
-                    properties.push_back(effects[value]);
+                    effect = ITE8291R3::effect_name[value];
+                    properties.push_back(ITE8291R3::effect_name[value]);
                     continue;
                 }
                 
                 if (key == "color") {
-                    properties.push_back(colors[value]);
+                    properties.push_back(ITE8291R3::color_name[value]);
                     continue;
                 }
                 
                 if (key == "direction") {
-                    properties.push_back(directions[value]);
+                    properties.push_back(ITE8291R3::direction_name[value]);
                     continue;
                 }
                 
                 if (key == "brightness") {
-                    properties.push_back(brightness_levels[value]);
+                    properties.push_back(ITE8291R3::brightness_level_name[value]);
                     continue;
                 }
                 
@@ -1217,6 +1169,16 @@ int main(int argc,char* argv[])
         if (status > 0) {
             cerr<<"Failed to set lightbar rainbow:"<<status<<endl;
             return status;
+        }
+    }
+    
+    if (command == "test") {
+        ITE8291R3 p("/dev/hidraw1");
+        
+        map<uint32_t,uint32_t> data = p.fetch();
+        
+        for (auto q : data) {
+            cout<<q.first<<":"<<q.second<<endl;
         }
     }
 

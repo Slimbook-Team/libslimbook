@@ -34,6 +34,54 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 using namespace std;
 
+map<string,uint32_t> ITE8291R3::property_name = {
+            {"effect", SLB_KBL_PROPERTY_EFFECT},
+            {"brightness", SLB_KBL_PROPERTY_BRIGHTNESS},
+            {"color", SLB_KBL_PROPERTY_COLOR},
+            {"direction", SLB_KBL_PROPERTY_DIRECTION},
+            {"speed", SLB_KBL_PROPERTY_SPEED},
+            {"reactive", SLB_KBL_PROPERTY_REACTIVE},
+            {"save", SLB_KBL_PROPERTY_SAVE}
+        };
+        
+map<string, uint32_t> ITE8291R3::effect_name = {
+            {"breathing",SLB_KBL_EFFECT_BREATHING},
+            {"wave",SLB_KBL_EFFECT_WAVE},
+            {"random",SLB_KBL_EFFECT_RANDOM},
+            {"rainbow",SLB_KBL_EFFECT_RAINBOW},
+            {"ripple",SLB_KBL_EFFECT_RIPPLE},
+            {"marquee",SLB_KBL_EFFECT_MARQUEE},
+            {"raindrop",SLB_KBL_EFFECT_RAINDROP},
+            {"aurora",SLB_KBL_EFFECT_AURORA},
+            {"fireworks",SLB_KBL_EFFECT_FIREWORKS},
+            {"solid",SLB_KBL_EFFECT_SOLID}
+        };
+        
+map<string, uint32_t> ITE8291R3::color_name = {
+            {"red", SLB_KBL_COLOR_RED},
+            {"orange", SLB_KBL_COLOR_ORANGE},
+            {"yellow", SLB_KBL_COLOR_YELLOW},
+            {"green", SLB_KBL_COLOR_GREEN},
+            {"blue", SLB_KBL_COLOR_BLUE},
+            {"teal", SLB_KBL_COLOR_TEAL},
+            {"purple", SLB_KBL_COLOR_PURPLE},
+            {"random", SLB_KBL_COLOR_RANDOM}
+        };
+        
+map<string, uint32_t> ITE8291R3::direction_name = {
+            {"none", 0},
+            {"right", 1},
+            {"left", 2},
+            {"up",3},
+            {"down",4}
+        };
+        
+map<string, uint32_t> ITE8291R3::brightness_level_name = {
+            {"current", 0},
+            {"zero", 1},
+            {"full", 2}
+        };
+        
 struct hidraw_devinfo ITE8291R3::get_info(string device)
 {
     struct hidraw_devinfo info = {0};
