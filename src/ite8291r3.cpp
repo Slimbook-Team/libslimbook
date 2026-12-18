@@ -176,7 +176,12 @@ map<uint32_t,uint32_t> ITE8291R3::fetch()
         }
         
         values[SLB_KBL_PROPERTY_EFFECT] = buffer[3];
+        values[SLB_KBL_PROPERTY_SPEED] = buffer[4];
         values[SLB_KBL_PROPERTY_BRIGHTNESS] = buffer[5];
+        values[SLB_KBL_PROPERTY_COLOR] = buffer[6];
+        values[SLB_KBL_PROPERTY_DIRECTION] = buffer[7];
+        values[SLB_KBL_PROPERTY_REACTIVE] = buffer[7];
+        values[SLB_KBL_PROPERTY_SAVE] = buffer[8];
         
         close(fd);
     }
