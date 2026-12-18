@@ -1,3 +1,10 @@
+libslimbook (1.29.0) resolute; urgency=medium
+
+  * Added new models
+  * Now keyboards with ite8291r3 load and store effect settings
+
+ -- Slimbook <dev@slimbook.es>  Fri, 18 Dec 2026 11:18:59 +0100
+
 libslimbook (1.28.1) resolute; urgency=medium
 
   * Fixed bug loading lightbar settings
