@@ -47,6 +47,12 @@ class ITE8291R3
     static struct hidraw_devinfo get_info(std::string device);
     static std::vector<std::string> list();
     
+    static std::map<std::string,uint32_t> property_name;
+    static std::map<std::string,uint32_t> effect_name;
+    static std::map<std::string,uint32_t> color_name;
+    static std::map<std::string,uint32_t> direction_name;
+    static std::map<std::string,uint32_t> brightness_level_name;
+    
     ITE8291R3();
     ITE8291R3(std::string device);
     

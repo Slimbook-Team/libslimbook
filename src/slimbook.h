@@ -75,6 +75,8 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #define SLB_MODEL_EVO_15_A8           0x010002
 #define SLB_MODEL_EVO_14_AI9_STP      0x010003
 #define SLB_MODEL_EVO_15_AI9_STP      0x010004
+#define SLB_MODEL_EVO_14_AI9_GRP      0x010005
+#define SLB_MODEL_EVO_15_AI9_GRP      0x010006
 
 #define SLB_MODEL_CREATIVE            0x020000
 #define SLB_MODEL_CREATIVE_15_A8_RTX  0x020001
@@ -93,6 +95,9 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 #define SLB_MODEL_NAS               0x04000000
 #define SLB_MODEL_NAS_AMD8_8HDD_4RJ 0x04000001
+
+#define SLB_MODEL_BLAZER            0x08000000
+#define SLB_MODEL_BLAZER_15_C3      0x08000001
 
 #define SLB_PLATFORM_UNKNOWN            0x0000
 #define SLB_PLATFORM_GENERIC            0x0001

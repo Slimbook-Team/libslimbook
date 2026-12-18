@@ -110,7 +110,9 @@ database_entry_t database [] = {
     {"EVO15-A8", 0, "SLIMBOOK", SLB_PLATFORM_QC71, SLB_MODEL_EVO_15_A8},
     {"EVO14-AI9-STP", 0, "SLIMBOOK", SLB_PLATFORM_QC71, SLB_MODEL_EVO_14_AI9_STP},
     {"EVO15-AI9-STP", 0, "SLIMBOOK", SLB_PLATFORM_QC71, SLB_MODEL_EVO_15_AI9_STP},
-
+    {"EVO14-AI9-GRP", 0, "SLIMBOOK", SLB_PLATFORM_QC71, SLB_MODEL_EVO_14_AI9_GRP},
+    {"EVO15-AI9-GRP", 0, "SLIMBOOK", SLB_PLATFORM_QC71, SLB_MODEL_EVO_15_AI9_GRP},
+    
     {"CREA15-A8-RTX", 0, "SLIMBOOK", SLB_PLATFORM_QC71, SLB_MODEL_CREATIVE_15_A8_RTX},
     {"CREA15-AI9-RTX5", 0, "SLIMBOOK", SLB_PLATFORM_QC71, SLB_MODEL_CREATIVE_15_AI9_RTX5},
 
@@ -123,6 +125,8 @@ database_entry_t database [] = {
     {"ONE-M9-AI9", 0, "SLIMBOOK", SLB_PLATFORM_UNKNOWN, SLB_MODEL_ONE_M9_AI9},
 
     {"NAS-AMD8-8HDD-4RJ", 0, "SLIMBOOK", SLB_PLATFORM_UNKNOWN, SLB_MODEL_NAS_AMD8_8HDD_4RJ},
+    
+    {"BLAZER15-C3", 0, "SLIMBOOK", SLB_PLATFORM_CLEVO, SLB_MODEL_BLAZER_15_C3},
 
     {0,0,0,0,0}
 };
@@ -147,6 +151,7 @@ family_t family_database [] = {
     {SLB_MODEL_CREATIVE,"creative"},
     {SLB_MODEL_ONE,"one"},
     {SLB_MODEL_NAS,"nas"},
+    {SLB_MODEL_BLAZER,"blazer"},
     {SLB_MODEL_UNKNOWN,"unknown"}
 };
 
@@ -1204,6 +1209,52 @@ int slb_kbd_effect_set(uint32_t model, uint32_t effect, uint32_t* properties)
     return 0;
 }
 
+int static slb_config_ite8291r3_load(uint32_t model, Configuration* conf, uint32_t* effect)
+{
+    try {
+        *effect = SLB_KBL_EFFECT_NONE;
+        
+        string key = "qc71.ite8291r3";
+        ITE8291R3 ite;
+        map<uint32_t,uint32_t> properties;
+        uint32_t value;
+        
+        
+        if (conf->find_u32(key+".effect",value)) {
+            properties[SLB_KBL_PROPERTY_EFFECT] = value;
+            *effect = value;
+        }
+        else {
+            cerr<<"Failed to retrieve key: qc71.ite8291r3.effect"<<endl;
+            return EIO;
+        }
+        
+        if (conf->find_u32(key+".effect-color",value)) {
+            properties[SLB_KBL_PROPERTY_COLOR] = value;
+        }
+        
+        if (conf->find_u32(key+".direction",value)) {
+            properties[SLB_KBL_PROPERTY_DIRECTION] = value;
+        }
+        
+        if (conf->find_u32(key+".speed",value)) {
+            properties[SLB_KBL_PROPERTY_SPEED] = value;
+        }
+        
+        if (conf->find_u32(key+".reactive",value)) {
+            properties[SLB_KBL_PROPERTY_REACTIVE] = value;
+        }
+        
+        ite.set_effect(*effect,properties);
+        
+    }
+    catch(...) {
+        return EIO;
+    }
+    
+    return 0;
+}
+
 int slb_config_load(uint32_t model)
 {
     if (model == 0) {
@@ -1227,11 +1278,18 @@ int slb_config_load(uint32_t model)
     
     if (module_loaded and model == SLB_MODEL_TITAN) {
         uint32_t backlight;
-
-        if (conf.find_u32("qc71.titan.backlight",backlight)) {
-            slb_kbd_backlight_set(model,backlight);
+        uint32_t effect = SLB_KBL_EFFECT_NONE;
+        
+        slb_config_ite8291r3_load(model,&conf,&effect);
+        
+        if (effect == SLB_KBL_EFFECT_SOLID) {
+            clog<<"Using solid color effect"<<endl;
+            
+            if (conf.find_u32("qc71.titan.backlight",backlight)) {
+                slb_kbd_backlight_set(model,backlight);
+            }
         }
-
+        
         uint32_t lightbar_color;
         if (conf.find_u32("qc71.titan.lightbar.color", lightbar_color)) {
             slb_qc71_lightbar_color_set(lightbar_color);
@@ -1257,7 +1315,22 @@ int slb_config_load(uint32_t model)
         }
     }
 
-    if (module_loaded and (model == SLB_MODEL_CREATIVE_15_A8_RTX or model == SLB_MODEL_CREATIVE_15_AI9_RTX5) ) {
+    if (module_loaded and model == SLB_MODEL_CREATIVE_15_AI9_RTX5 ) {
+        uint32_t backlight;
+        uint32_t effect = SLB_KBL_EFFECT_NONE;
+
+        slb_config_ite8291r3_load(model,&conf,&effect);
+        
+        if (effect == SLB_KBL_EFFECT_SOLID) {
+            clog<<"Using solid color effect"<<endl;
+            
+            if (conf.find_u32("qc71.creative.backlight",backlight)) {
+                slb_kbd_backlight_set(model,backlight);
+            }
+        }
+    }
+    
+    if (module_loaded and model == SLB_MODEL_CREATIVE_15_A8_RTX ) {
         uint32_t backlight;
 
         if (conf.find_u32("qc71.creative.backlight",backlight)) {
@@ -1273,6 +1346,56 @@ int slb_config_load(uint32_t model)
         }
     }
 
+    return 0;
+}
+
+int static slb_config_ite8291r3_store(uint32_t model, Configuration* conf, uint32_t* effect)
+{
+    try {
+        
+        string key = "qc71.ite8291r3";
+    
+        ITE8291R3 ite;
+        *effect = SLB_KBL_EFFECT_NONE;
+        
+        map<uint32_t,uint32_t> data = ite.fetch();
+
+        for (auto entry : data) {
+            switch (entry.first) {
+                case SLB_KBL_PROPERTY_EFFECT:
+                    conf->set_u32(key+".effect",entry.second);
+                    *effect = entry.second;
+                    clog<<"effect:"<<entry.second<<endl;
+                break;
+                
+                case SLB_KBL_PROPERTY_COLOR:
+                    conf->set_u32(key+".effect-color",entry.second);
+                    clog<<"effect color:"<<entry.second<<endl;
+                break;
+                
+                case SLB_KBL_PROPERTY_DIRECTION:
+                    conf->set_u32(key+".direction",entry.second);
+                    clog<<"direction:"<<entry.second<<endl;
+                break;
+                
+                case SLB_KBL_PROPERTY_SPEED:
+                    conf->set_u32(key+".speed",entry.second);
+                    clog<<"speed:"<<entry.second<<endl;
+                break;
+                
+                case SLB_KBL_PROPERTY_REACTIVE:
+                    conf->set_u32(key+".reactive",entry.second);
+                    clog<<"reactive:"<<entry.second<<endl;
+                break;
+            }
+        }
+        
+    }
+    
+    catch(...) {
+        return EIO;
+    }
+    
     return 0;
 }
 
@@ -1300,6 +1423,9 @@ int slb_config_store(uint32_t model)
 
         if (module_loaded and model == SLB_MODEL_TITAN) {
             uint32_t backlight = 0;
+            uint32_t effect = SLB_KBL_EFFECT_NONE;
+            
+            slb_config_ite8291r3_store(model,&conf,&effect);
 
             slb_kbd_backlight_get(model,&backlight);
             conf.set_u32("qc71.titan.backlight",backlight);
@@ -1325,7 +1451,17 @@ int slb_config_store(uint32_t model)
             conf.set_u32("qc71.hero.backlight",backlight);
         }
 
-        if (module_loaded and (model == SLB_MODEL_CREATIVE_15_A8_RTX or model == SLB_MODEL_CREATIVE_15_AI9_RTX5)) {
+        if (module_loaded and model == SLB_MODEL_CREATIVE_15_AI9_RTX5) {
+            uint32_t backlight = 0;
+            uint32_t effect = SLB_KBL_EFFECT_NONE;
+            
+            slb_config_ite8291r3_store(model,&conf,&effect);
+            
+            slb_kbd_backlight_get(model,&backlight);
+            conf.set_u32("qc71.creative.backlight",backlight);
+        }
+        
+        if (module_loaded and model == SLB_MODEL_CREATIVE_15_A8_RTX) {
             uint32_t backlight = 0;
 
             slb_kbd_backlight_get(model,&backlight);
